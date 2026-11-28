@@ -263,7 +263,7 @@ public struct HostStatusBarConfiguration {
     public var popoverMaximumHeight: CGFloat
     public var activatesApplication: Bool
     /// 状态项的 AX 标识；nil 时使用默认 `<prefix>.statusbar.button`。
-    /// 已发布宿主沿用历史锚点（如 Netto 的 `netto.menu-bar`）时覆盖。
+    /// 已发布宿主沿用历史锚点（如 Netpause 的 `netpause.menu-bar`）时覆盖。
     public var accessibilityIdentifier: String?
     /// 状态栏图标视图；nil 时从 LogoProviding 取 `.statusBar` 场景视图。
     public var makeIconView: (@MainActor (KernelCoreContainer) -> AnyView)?
