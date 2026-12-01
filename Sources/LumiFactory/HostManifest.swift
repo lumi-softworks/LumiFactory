@@ -270,6 +270,9 @@ public struct HostStatusBarConfiguration {
     /// 弹窗内容包装钩子：宿主向插件贡献的弹窗视图注入环境
     /// （environmentObject / environment 值）。nil 时原样渲染。
     public var wrapPopup: (@MainActor (AnyView, KernelCoreContainer) -> AnyView)?
+    /// 弹窗头部右侧配件：渲染在品牌名 / 版本号一行的最右侧；nil 时不显示。
+    /// 适合把状态栏状态指示与启停按钮收进头部，省下一块独立状态行高度。
+    public var headerAccessory: (@MainActor (KernelCoreContainer) -> AnyView)?
     /// 弹窗底部菜单行；nil 时使用默认三行（主窗口 / 设置 / 退出）。
     public var menuItems: [HostStatusMenuItem]?
 
@@ -281,6 +284,7 @@ public struct HostStatusBarConfiguration {
         accessibilityIdentifier: String? = nil,
         makeIconView: (@MainActor (KernelCoreContainer) -> AnyView)? = nil,
         wrapPopup: (@MainActor (AnyView, KernelCoreContainer) -> AnyView)? = nil,
+        headerAccessory: (@MainActor (KernelCoreContainer) -> AnyView)? = nil,
         menuItems: [HostStatusMenuItem]? = nil
     ) {
         self.statusViewHeight = statusViewHeight
@@ -290,6 +294,7 @@ public struct HostStatusBarConfiguration {
         self.accessibilityIdentifier = accessibilityIdentifier
         self.makeIconView = makeIconView
         self.wrapPopup = wrapPopup
+        self.headerAccessory = headerAccessory
         self.menuItems = menuItems
     }
 

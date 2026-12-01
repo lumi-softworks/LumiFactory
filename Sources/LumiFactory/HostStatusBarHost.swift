@@ -91,7 +91,8 @@ public final class HostStatusBarController: NSObject {
         let content = HostStatusBarHostView(
             manifest: HostStatusBarManifestSnapshot(identity: identity, configuration: configuration),
             menuBar: menuBar,
-            menuBarHost: menuBarHost
+            menuBarHost: menuBarHost,
+            kernel: kernel
         )
         let themed: AnyView
         if let theme = kernel.resolveProvider((any ProviderTheme.ThemeProviding).self) {
@@ -212,6 +213,7 @@ private struct HostStatusBarHostView: View {
     let manifest: HostStatusBarManifestSnapshot
     let menuBar: (any MenuBarProviding)?
     let menuBarHost: MenuBarHost
+    let kernel: KernelCoreContainer?
     @LumiUI.LumiTheme private var theme: any LumiUI.LumiUITheme
     @State private var headerHeight: CGFloat = 0
     @State private var menuHeight: CGFloat = 0
@@ -297,6 +299,10 @@ private struct HostStatusBarHostView: View {
                     .foregroundStyle(.secondary)
                 }
                 Spacer()
+
+                if let headerAccessory = manifest.configuration.headerAccessory, let kernel {
+                    headerAccessory(kernel)
+                }
             }
         }
         .padding(12)
