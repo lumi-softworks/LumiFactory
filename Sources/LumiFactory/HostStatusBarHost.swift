@@ -360,6 +360,9 @@ private struct HostStatusBarPopupSection: View {
                             item.makeView()
                                 .frame(maxWidth: .infinity)
                                 .fixedSize(horizontal: false, vertical: true)
+                                // 命中区域显式钉到当前行框：弹窗尺寸多趟变化后，
+                                // SwiftUI 的隐式命中几何会停留在旧坐标，点击落到相邻行。
+                                .contentShape(Rectangle())
                             if item.id != items.last?.id {
                                 Divider()
                             }
