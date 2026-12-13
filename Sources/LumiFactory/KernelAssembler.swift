@@ -11,6 +11,7 @@ import ProviderPluginControl
 import ProviderPluginManaging
 import ProviderRootView
 import ProviderSettingView
+import ProviderSlots
 import ProviderStorage
 import ProviderTheme
 import ProviderToast
@@ -78,6 +79,12 @@ public enum KernelAssembler {
         try await kernel.startAsync(plugins: plugins)
         logger.info("Kernel started with \(plugins.count) plugins")
 
+        // 主题桥接必须早于任何视图构建：注入的视图才能与 SwiftUI 语义色 /
+        // AppKit 控件读到同一套外观。
+        if let theme = kernel.resolveProvider((any ProviderTheme.ThemeProviding).self) {
+            HostThemeSynchronizer.sync(theme)
+        }
+
         resetSettingsSelectionToFirstEntry(kernel: kernel)
         #if os(macOS)
         if !manifest.features.skipsSharedRootViewWiring {
@@ -104,6 +111,7 @@ public enum KernelAssembler {
         for handle in handles {
             (handle as? any ActivityBarObserverHandle)?.cancel()
         }
+        SlotRegionBridge.release(for: kernel)
     }
 
     // MARK: - Baseline Providers
@@ -149,6 +157,8 @@ public enum KernelAssembler {
         #endif
 
         try kernel.registerProvider((any DocsViewProviding).self, DefaultDocsViewProviding())
+        // 槽位注册表是插件贡献的唯一入口，必须早于任何插件 boot 就位。
+        try kernel.registerHostProvider((any SlotProviding).self, DefaultSlotProviding())
         try kernel.registerProvider((any StorageProviding).self, storage)
         kernel.stateStore = PluginEnabledStateStore(
             pluginDirectory: storage.pluginDataDirectory(for: manifest.storage.stateStorePluginID)
