@@ -1,5 +1,6 @@
 #if os(macOS)
 import KernelCore
+import LumiFactoryCore
 import ProviderStorage
 import ProviderToast
 import SwiftUI
@@ -56,7 +57,7 @@ public struct HostSettingsWindowView: View {
             minHeight: manifest.identity.settingsWindowMinimumSize?.height
         )
         // 插件详情的 navigationTitle 会被提升为窗口标题，守卫改回宿主标题。
-        .background(HostWindowTitleGuard(title: String(localized: "Settings", bundle: .module)))
+        .background(HostWindowTitleGuard(title: String(localized: "Settings", bundle: HostResources.bundle)))
         .environment(\.toastWindowID, manifest.identity.settingsWindowID)
         .task { await bootstrapper.boot() }
     }

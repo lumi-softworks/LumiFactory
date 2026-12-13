@@ -7,13 +7,24 @@
 // - 只依赖契约与基础设施（KernelCore / Provider* / KitLLM / LumiUI / LumiThemePack /
 //   LumiSettings，以及根视图基础设施 WorkbenchRootView 的 ConfigurableRootViewProviding），
 //   不依赖任何业务插件包——插件由宿主经 manifest.makePlugins 注入。
+//
+// target 划分：
+// - LumiFactoryCore：跨平台装配流水线与共享视图（清单 / 内核装配 / 启动器 /
+//   根窗口内容 / 加载页 / 失败页 / 槽位桥），也是唯一携带资源（文案）的 target；
+// - LumiFactoryDesktop：macOS 壳（AppDelegate / 入口 / 场景 / 命令 / 设置窗口 / 状态栏）；
+// - LumiFactoryMobile：iOS / visionOS 壳（Tab 壳）；
+// - LumiFactory：兼容门面，`@_exported` 转出上述三者，既有宿主 `import LumiFactory`
+//   不必改源码；只面向单一平台的宿主应直接依赖 Core + 对应平台 target。
 import PackageDescription
 
 let package = Package(
     name: "LumiFactory",
     platforms: [.macOS(.v14), .iOS(.v17), .visionOS(.v1)],
     products: [
-        .library(name: "LumiFactory", targets: ["LumiFactory"])
+        .library(name: "LumiFactory", targets: ["LumiFactory"]),
+        .library(name: "LumiFactoryCore", targets: ["LumiFactoryCore"]),
+        .library(name: "LumiFactoryDesktop", targets: ["LumiFactoryDesktop"]),
+        .library(name: "LumiFactoryMobile", targets: ["LumiFactoryMobile"]),
     ],
     dependencies: [
         .package(url: "https://github.com/lumi-softworks/LumiKernel.git", from: "1.1.0"),
@@ -41,7 +52,7 @@ let package = Package(
     ],
     targets: [
         .target(
-            name: "LumiFactory",
+            name: "LumiFactoryCore",
             dependencies: [
                 .product(name: "KernelCore", package: "LumiKernel"),
                 .product(name: "LumiUI", package: "LumiUI"),
@@ -54,7 +65,6 @@ let package = Package(
                 .product(name: "ProviderDocsView", package: "LumiProviders"),
                 .product(name: "ProviderLogo", package: "LumiProviders"),
                 .product(name: "ProviderMenuBar", package: "LumiProviders"),
-                .product(name: "MenuBarHostKit", package: "LumiProviders"),
                 .product(name: "ProviderPluginControl", package: "LumiProviders"),
                 .product(name: "ProviderPluginManaging", package: "LumiProviders"),
                 .product(name: "ProviderRailView", package: "LumiProviders"),
@@ -93,10 +103,43 @@ let package = Package(
                 .process("Resources")
             ]
         ),
+        .target(
+            name: "LumiFactoryDesktop",
+            dependencies: [
+                "LumiFactoryCore",
+                .product(name: "KernelCore", package: "LumiKernel"),
+                .product(name: "LumiUI", package: "LumiUI"),
+                .product(name: "ProviderSettingView", package: "LumiSettings"),
+                .product(name: "ProviderCommand", package: "LumiProviders"),
+                .product(name: "ProviderLogo", package: "LumiProviders"),
+                .product(name: "ProviderMenuBar", package: "LumiProviders"),
+                .product(name: "MenuBarHostKit", package: "LumiProviders"),
+                .product(name: "ProviderStorage", package: "LumiProviders"),
+                .product(name: "ProviderTheme", package: "LumiProviders"),
+                .product(name: "ProviderToast", package: "LumiProviders"),
+            ]
+        ),
+        .target(
+            name: "LumiFactoryMobile",
+            dependencies: [
+                "LumiFactoryCore",
+                .product(name: "KernelCore", package: "LumiKernel"),
+                .product(name: "ProviderSettingView", package: "LumiSettings"),
+            ]
+        ),
+        .target(
+            name: "LumiFactory",
+            dependencies: [
+                "LumiFactoryCore",
+                "LumiFactoryDesktop",
+                "LumiFactoryMobile",
+            ]
+        ),
         .testTarget(
             name: "LumiFactoryTests",
             dependencies: [
-                "LumiFactory",
+                "LumiFactoryCore",
+                "LumiFactoryDesktop",
                 .product(name: "KernelCore", package: "LumiKernel"),
                 .product(name: "ProviderStorage", package: "LumiProviders"),
                 .product(name: "ProviderRootView", package: "LumiProviders"),

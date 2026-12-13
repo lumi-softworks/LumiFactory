@@ -2,6 +2,7 @@
 import AppKit
 import Combine
 import KernelCore
+import LumiFactoryCore
 import OSLog
 import ProviderSettingView
 import SwiftUI

@@ -1,6 +1,6 @@
 import KernelCore
 import XCTest
-@testable import LumiFactory
+@testable import LumiFactoryCore
 
 final class BootstrapEnvironmentTests: XCTestCase {
     func testEvaluateVerdicts() {

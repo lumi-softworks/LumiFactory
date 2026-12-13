@@ -197,8 +197,8 @@ private final class HostRootRevisionObserver: ObservableObject {
 
 /// 主视图 / 设置视图的标准组装（纯读取）。
 @MainActor
-enum HostViewAssembly {
-    static func main(kernel: KernelCoreContainer, manifest: HostManifest) -> AnyView {
+public enum HostViewAssembly {
+    public static func main(kernel: KernelCoreContainer, manifest: HostManifest) -> AnyView {
         if let makeMainView = manifest.makeMainView {
             return makeMainView(kernel)
         }
@@ -214,7 +214,7 @@ enum HostViewAssembly {
         return root.makeRootView()
     }
 
-    static func settings(kernel: KernelCoreContainer, manifest: HostManifest) -> AnyView {
+    public static func settings(kernel: KernelCoreContainer, manifest: HostManifest) -> AnyView {
         let view = kernel.resolveProvider((any SettingViewProviding).self)?.makeSettingView()
             ?? AnyView(
                 AppEmptyState(
@@ -236,11 +236,16 @@ enum HostViewAssembly {
 
 /// 1×1 透明就绪标记：给窗口一个稳定的 AX 锚点，又不把标识加在容器上——
 /// 容器级 id 会被 SwiftUI 传播给后代，遮蔽后代自己的稳定标识。
-struct HostReadyMarker: View {
+public struct HostReadyMarker: View {
     let label: String
     let identifier: String
 
-    var body: some View {
+    public init(label: String, identifier: String) {
+        self.label = label
+        self.identifier = identifier
+    }
+
+    public var body: some View {
         Color.clear
             .frame(width: 1, height: 1)
             .accessibilityElement()
@@ -251,16 +256,16 @@ struct HostReadyMarker: View {
 
 /// 主题包装：有 ThemeProviding 时桥接主题，否则原样返回。
 @MainActor
-struct HostThemedContent<Content: View>: View {
+public struct HostThemedContent<Content: View>: View {
     private let kernel: KernelCoreContainer
     private let content: Content
 
-    init(kernel: KernelCoreContainer, @ViewBuilder content: () -> Content) {
+    public init(kernel: KernelCoreContainer, @ViewBuilder content: () -> Content) {
         self.kernel = kernel
         self.content = content()
     }
 
-    var body: some View {
+    public var body: some View {
         if let theme = kernel.resolveProvider((any ProviderTheme.ThemeProviding).self) {
             HostThemeView(theme: theme, content: content)
         } else {

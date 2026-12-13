@@ -1,6 +1,6 @@
 import Foundation
 import KernelCore
-import LumiFactory
+import LumiFactoryCore
 import SwiftUI
 
 /// 最小可用插件：记录 boot 调用，可注入 boot 行为。

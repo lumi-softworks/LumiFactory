@@ -3,7 +3,7 @@ import WorkbenchRootView
 import ProviderRootView
 import SwiftUI
 import XCTest
-@testable import LumiFactory
+@testable import LumiFactoryCore
 
 /// 共享默认壳的守卫：根视图布局配置与状态栏默认菜单契约。
 @MainActor

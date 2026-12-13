@@ -1,6 +1,7 @@
 #if os(macOS)
 import AppKit
 import KernelCore
+import LumiFactoryCore
 import LumiUI
 import MenuBarHostKit
 import OSLog
@@ -330,7 +331,7 @@ private struct HostStatusBarHostView: View {
                         .font(.system(size: 15, weight: .semibold))
                     Text(
                         String(
-                            format: String(localized: "v%@", bundle: .module),
+                            format: String(localized: "v%@", bundle: HostResources.bundle),
                             Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0.0"
                         )
                     )

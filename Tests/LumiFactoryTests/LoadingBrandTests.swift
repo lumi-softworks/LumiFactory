@@ -1,6 +1,6 @@
 import SwiftUI
 import XCTest
-@testable import LumiFactory
+@testable import LumiFactoryCore
 
 /// 加载页品牌叠加层挂点：宿主的标记必须真的渲染在进度环之上。
 @MainActor

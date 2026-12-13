@@ -2,6 +2,7 @@
 import AppKit
 import Combine
 import KernelCore
+import LumiFactoryCore
 import ProviderCommand
 import SwiftUI
 
@@ -34,7 +35,7 @@ public struct HostCommands: Commands {
 
         // Window 场景（而非 Settings 场景）下系统不再自动绑定 Cmd+,，等价补回。
         CommandGroup(replacing: .appSettings) {
-            Button(String(localized: "Settings...", bundle: .module)) {
+            Button(String(localized: "Settings...", bundle: HostResources.bundle)) {
                 openWindow(id: bootstrapper.manifest.identity.settingsWindowID)
             }
             .keyboardShortcut(",", modifiers: .command)
@@ -42,7 +43,7 @@ public struct HostCommands: Commands {
 
         CommandGroup(after: .appInfo) {
             if let checkForUpdates = bootstrapper.manifest.features.checkForUpdates {
-                Button(String(localized: "Check for Updates...", bundle: .module)) {
+                Button(String(localized: "Check for Updates...", bundle: HostResources.bundle)) {
                     checkForUpdates()
                 }
             }

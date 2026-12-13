@@ -1,5 +1,6 @@
 #if os(macOS)
 import Foundation
+import LumiFactoryCore
 
 /// 根 App 入口的唯一接线点。
 ///

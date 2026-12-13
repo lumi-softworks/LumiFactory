@@ -1,5 +1,6 @@
 #if !os(macOS)
 import KernelCore
+import LumiFactoryCore
 import ProviderSettingView
 import SwiftUI
 import UIKit
@@ -80,7 +81,7 @@ public struct HostMobileTabShell: View {
             HostMobileSettingsList(kernel: kernel)
                 .tabItem {
                     Label(
-                        String(localized: "Settings", bundle: .module),
+                        String(localized: "Settings", bundle: HostResources.bundle),
                         systemImage: "gearshape"
                     )
                 }
@@ -126,12 +127,12 @@ private struct HostNotificationPermissionBanner: View {
                         .foregroundStyle(.orange)
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Notifications are off", bundle: .module)
+                        Text("Notifications are off", bundle: HostResources.bundle)
                             .font(.footnote.weight(.semibold))
                         Text(String(
                             format: String(
                                 localized: "%@ can only remind you while it is open. Turn on notifications to get reminders in the background.",
-                                bundle: .module
+                                bundle: HostResources.bundle
                             ),
                             appName
                         ))
@@ -141,7 +142,7 @@ private struct HostNotificationPermissionBanner: View {
 
                     Spacer(minLength: 8)
 
-                    Button(String(localized: "Open Settings", bundle: .module)) {
+                    Button(String(localized: "Open Settings", bundle: HostResources.bundle)) {
                         openSystemSettings()
                     }
                     .font(.footnote.weight(.semibold))
@@ -197,7 +198,7 @@ private struct HostMobileSettingsList: View {
                     Label(entry.title, systemImage: entry.systemImage)
                 }
             }
-            .navigationTitle(String(localized: "Settings", bundle: .module))
+            .navigationTitle(String(localized: "Settings", bundle: HostResources.bundle))
         }
     }
 

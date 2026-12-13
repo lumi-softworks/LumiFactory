@@ -1,6 +1,8 @@
+#if os(macOS)
 import Foundation
+import LumiFactoryCore
+import LumiFactoryDesktop
 import XCTest
-@testable import LumiFactory
 
 /// 根 App 入口的交接顺序：启动器与代理谁先存在都要接上。
 @MainActor
@@ -25,3 +27,4 @@ final class HostAppEntryTests: XCTestCase {
         XCTAssertTrue(delegate.bootstrapper === bootstrapper)
     }
 }
+#endif

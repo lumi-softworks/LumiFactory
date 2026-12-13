@@ -1,5 +1,5 @@
 import XCTest
-@testable import LumiFactory
+@testable import LumiFactoryCore
 
 /// 状态栏弹窗菜单行的解析：默认三行、追加行、整组覆盖。
 @MainActor

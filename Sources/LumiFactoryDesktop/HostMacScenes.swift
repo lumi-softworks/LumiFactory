@@ -1,4 +1,5 @@
 #if os(macOS)
+import LumiFactoryCore
 import SwiftUI
 
 /// 共享 macOS 场景（单例主窗口 `Window`，菜单栏 App / 单窗口 App 用）。
@@ -59,7 +60,7 @@ private struct HostSettingsAndCommandsScene: Scene {
 
     var body: some Scene {
         let identity = bootstrapper.manifest.identity
-        Window(String(localized: "Settings", bundle: .module), id: identity.settingsWindowID) {
+        Window(String(localized: "Settings", bundle: HostResources.bundle), id: identity.settingsWindowID) {
             HostSettingsWindowView(bootstrapper: bootstrapper)
         }
         .windowStyle(.hiddenTitleBar)

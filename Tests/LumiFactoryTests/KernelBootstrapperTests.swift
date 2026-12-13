@@ -8,7 +8,7 @@ import ProviderTheme
 import ProviderToast
 import SwiftUI
 import XCTest
-@testable import LumiFactory
+@testable import LumiFactoryCore
 
 @MainActor
 final class KernelBootstrapperTests: XCTestCase {
