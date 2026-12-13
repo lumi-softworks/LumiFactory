@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// **采用方式**（Wakey 回归的根因修复）：`@NSApplicationDelegateAdaptor`
 /// 必须挂在 @main 根 App 上，嵌套 App 结构体上的 adaptor 不会被 SwiftUI 安装。
-/// 根 App 在 `init()` 里创建启动器并注入本代理：
+/// 根 App 在 `init()` 里用 `HostAppEntry` 创建启动器，代理由入口自动回填：
 ///
 /// ```swift
 /// @main
@@ -19,14 +19,13 @@ import SwiftUI
 ///     @StateObject private var bootstrapper: KernelBootstrapper
 ///
 ///     init() {
-///         HostAppDelegate.prepareForLaunch()
-///         let bootstrapper = KernelBootstrapper(manifest: Self.manifest)
-///         _bootstrapper = StateObject(wrappedValue: bootstrapper)
-///         appDelegate.bootstrapper = bootstrapper
+///         _bootstrapper = StateObject(
+///             wrappedValue: HostAppEntry.makeBootstrapper(manifest: Self.manifest)
+///         )
 ///     }
 ///
 ///     var body: some Scene {
-///         MyMacApp(bootstrapper: bootstrapper).body // 嵌套 App 只提供 scenes
+///         HostMacScenes(bootstrapper: bootstrapper)
 ///     }
 /// }
 /// ```
@@ -43,6 +42,12 @@ public final class HostAppDelegate: NSObject, NSApplicationDelegate {
         didSet { observeBootstrapper() }
     }
 
+    /// 当前进程里已创建的代理实例（弱引用）。
+    ///
+    /// `@NSApplicationDelegateAdaptor` 在根 App `init()` **之后**才创建实例并登记
+    /// 到这里，`HostAppEntry` 借此交接启动器，宿主不必自己记住「必须交给代理」这一步。
+    public private(set) static weak var current: HostAppDelegate?
+
     private var logger = Logger(subsystem: "com.coffic.lumi.factory", category: "delegate")
     private var statusBarController: HostStatusBarController?
     private var openSettingsObserver: (any NSObjectProtocol)?
@@ -51,6 +56,8 @@ public final class HostAppDelegate: NSObject, NSApplicationDelegate {
 
     public override init() {
         super.init()
+        Self.current = self
+        HostAppEntry.adoptPending(into: self)
     }
 
     /// 根 App `init()` 调用：禁用窗口状态恢复的持久化。

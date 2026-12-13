@@ -349,7 +349,7 @@ private struct HostStatusBarHostView: View {
 
     @ViewBuilder
     private var menuItemsSection: some View {
-        let items = manifest.configuration.menuItems ?? defaultMenuItems
+        let items = manifest.configuration.resolvedMenuItems(identity: manifest.identity)
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
                 if index > 0 {
@@ -358,10 +358,6 @@ private struct HostStatusBarHostView: View {
                 HostMenuItemRow(item: item, prefix: manifest.identity.accessibilityPrefix)
             }
         }
-    }
-
-    private var defaultMenuItems: [HostStatusMenuItem] {
-        HostStatusBarConfiguration.defaultMenuItems(identity: manifest.identity)
     }
 }
 

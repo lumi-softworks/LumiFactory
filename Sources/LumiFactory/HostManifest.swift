@@ -275,6 +275,11 @@ public struct HostStatusBarConfiguration {
     public var headerAccessory: (@MainActor (KernelCoreContainer) -> AnyView)?
     /// 弹窗底部菜单行；nil 时使用默认三行（主窗口 / 设置 / 退出）。
     public var menuItems: [HostStatusMenuItem]?
+    /// 追加到默认三行里的菜单行（插在退出之前）。
+    ///
+    /// 只在 `menuItems` 为 nil 时生效：宿主想保留默认的窗口 / 设置 / 退出契约、
+    /// 只多一行自己的动作（如「检查更新」）时用这个，不必重写整组。
+    public var extraMenuItems: [HostStatusMenuItem]
 
     public init(
         statusViewHeight: CGFloat = 20,
@@ -285,7 +290,8 @@ public struct HostStatusBarConfiguration {
         makeIconView: (@MainActor (KernelCoreContainer) -> AnyView)? = nil,
         wrapPopup: (@MainActor (AnyView, KernelCoreContainer) -> AnyView)? = nil,
         headerAccessory: (@MainActor (KernelCoreContainer) -> AnyView)? = nil,
-        menuItems: [HostStatusMenuItem]? = nil
+        menuItems: [HostStatusMenuItem]? = nil,
+        extraMenuItems: [HostStatusMenuItem] = []
     ) {
         self.statusViewHeight = statusViewHeight
         self.popoverWidth = popoverWidth
@@ -296,13 +302,27 @@ public struct HostStatusBarConfiguration {
         self.wrapPopup = wrapPopup
         self.headerAccessory = headerAccessory
         self.menuItems = menuItems
+        self.extraMenuItems = extraMenuItems
+    }
+
+    /// 实际渲染的菜单行：宿主整组覆盖优先，否则默认三行 + 追加行。
+    ///
+    /// 追加行插在破坏性行（退出）之前，保持「退出永远在最后」。
+    #if os(macOS)
+    @MainActor
+    public func resolvedMenuItems(identity: HostIdentity) -> [HostStatusMenuItem] {
+        if let menuItems { return menuItems }
+        var items = Self.defaultMenuItems(identity: identity)
+        guard !extraMenuItems.isEmpty else { return items }
+        let insertIndex = items.lastIndex(where: \.isDestructive) ?? items.endIndex
+        items.insert(contentsOf: extraMenuItems, at: insertIndex)
+        return items
     }
 
     /// 默认三行菜单：主窗口（标题为 App 名）/ 设置 / 退出。
     ///
     /// 文案取本包资源；宿主需要品牌化首行（如「设备信息…」）时，
     /// 取本数组后替换对应项即可，AX 契约与退出动作保持一致。
-    #if os(macOS)
     @MainActor
     public static func defaultMenuItems(identity: HostIdentity) -> [HostStatusMenuItem] {
         [

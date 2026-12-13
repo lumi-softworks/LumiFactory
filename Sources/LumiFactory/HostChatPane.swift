@@ -62,3 +62,31 @@ public enum HostChatPaneWiring {
         rootView.setTrailingPane(HostChatPane(id: id, chat: chat))
     }
 }
+
+/// 聊天区显隐代理：宿主把「工作台激活 / 退出」翻译成聊天分栏的收起 / 恢复。
+///
+/// 插件包（如 Booklet Maker）不该依赖 `ProviderChatSection`，由宿主注入
+/// `onWorkspaceActivate` / `onWorkspaceDeactivate` 闭包；本类型负责把闭包接到
+/// 聊天区 Provider 上。Provider 在 `registerProviders` 阶段才就位，早于插件启动，
+/// 所以宿主在 `PluginFactory.didRegisterProviders(in:)` 里 `attach(kernel:)`；
+/// 容器为 nil 时闭包退化为空操作。
+@MainActor
+public final class HostChatVisibilityProxy {
+    private weak var kernel: KernelCoreContainer?
+
+    public init() {}
+
+    public func attach(kernel: KernelCoreContainer) {
+        self.kernel = kernel
+    }
+
+    /// 工作台激活：收起聊天区。
+    public func activate() {
+        kernel?.resolveProvider((any ChatSectionProviding).self)?.setVisible(false)
+    }
+
+    /// 工作台退出：恢复聊天区。
+    public func deactivate() {
+        kernel?.resolveProvider((any ChatSectionProviding).self)?.setVisible(true)
+    }
+}
