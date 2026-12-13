@@ -119,16 +119,21 @@ private final class HostStatusBarIconViewModel: ObservableObject {
     @Published var isActive = false
 }
 
-/// 状态栏图标：Logo Provider 的最高优先级项，按高亮态切换场景。
+/// 状态栏图标：Logo Provider 的最高优先级项 + 插件常驻小组件，按高亮态切换场景。
+///
+/// `MenuBarProviding.contentItems` 的契约语义就是「状态项本体上的常驻内容」，
+/// 只能在这里渲染：弹窗会把自定义视图量成单行紧凑菜单项而裁掉。
 private struct HostStatusBarIconView: View {
     @ObservedObject var viewModel: HostStatusBarIconViewModel
     let kernel: KernelCoreContainer
     @StateObject private var logoObservation: HostLogoObservation
+    @StateObject private var menuBarObservation: HostMenuBarObservation
 
     init(viewModel: HostStatusBarIconViewModel, kernel: KernelCoreContainer) {
         self.viewModel = viewModel
         self.kernel = kernel
         _logoObservation = StateObject(wrappedValue: HostLogoObservation(kernel: kernel))
+        _menuBarObservation = StateObject(wrappedValue: HostMenuBarObservation(kernel: kernel))
     }
 
     private var isHighlighted: Bool {
@@ -138,11 +143,32 @@ private struct HostStatusBarIconView: View {
 
     var body: some View {
         let _ = logoObservation.revision
-        HostLogoView(
-            kernel: kernel,
-            scene: isHighlighted ? .statusBarHighlighted : .statusBar
-        )
-        .frame(width: 20, height: 20)
+        let _ = menuBarObservation.revision
+        HStack(spacing: 4) {
+            statusBarLogo
+                .frame(width: 20, height: 20)
+
+            if let menuBar = kernel.resolveProvider(MenuBarProviding.self) {
+                ForEach(menuBar.contentItems.sorted { $0.order < $1.order }) { item in
+                    item.makeView()
+                        .fixedSize(horizontal: true, vertical: true)
+                        .help(item.title)
+                }
+            }
+        }
+        .padding(.horizontal, 2)
+    }
+
+    @ViewBuilder
+    private var statusBarLogo: some View {
+        if let item = kernel.resolveProvider(LogoProviding.self)?.highestPriorityLogoItem {
+            item.makeView(isHighlighted ? .statusBarHighlighted : .statusBar)
+        } else {
+            HostLogoView(
+                kernel: kernel,
+                scene: isHighlighted ? .statusBarHighlighted : .statusBar
+            )
+        }
     }
 }
 
@@ -154,6 +180,19 @@ private final class HostLogoObservation: ObservableObject {
 
     init(kernel: KernelCoreContainer) {
         handle = kernel.resolveProvider(LogoProviding.self)?.addLogoObserver { [weak self] _ in
+            self?.revision += 1
+        }
+    }
+}
+
+/// 菜单栏常驻项变更观察者（句柄必须强持有，Provider 只保留弱引用）。
+@MainActor
+private final class HostMenuBarObservation: ObservableObject {
+    @Published private(set) var revision = 0
+    private var handle: (any MenuBarObserverHandle)?
+
+    init(kernel: KernelCoreContainer) {
+        handle = kernel.resolveProvider(MenuBarProviding.self)?.addMenuBarObserver { [weak self] _ in
             self?.revision += 1
         }
     }
