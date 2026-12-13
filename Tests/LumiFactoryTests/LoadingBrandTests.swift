@@ -20,6 +20,26 @@ final class LoadingBrandTests: XCTestCase {
         XCTAssertEqual(magentaPixelCount(in: withoutOverlay), 0)
     }
 
+    /// 主题注册前必须用自带配色：浅色下深色文字、深色下浅色文字，
+    /// 防止再次出现截图里的「白底白字」。
+    func testBootstrapPaletteKeepsTextReadable() {
+        for scheme in [ColorScheme.light, .dark] {
+            let palette = HostLoadingPalette(scheme: scheme)
+            let backdrop = relativeLuminance(hex: palette.backdropHex)
+
+            XCTAssertGreaterThan(
+                contrastRatio(relativeLuminance(hex: palette.titleHex), backdrop),
+                4.5,
+                "\(scheme) 下标题对比度不足"
+            )
+            XCTAssertGreaterThan(
+                contrastRatio(relativeLuminance(hex: palette.messageHex), backdrop),
+                4.5,
+                "\(scheme) 下阶段文案对比度不足"
+            )
+        }
+    }
+
     func testManifestKeepsLoadingBrandOverlayHook() throws {
         var manifest = makeManifest(dataRoot: makeTemporaryDirectory())
         XCTAssertNil(manifest.makeLoadingBrandOverlay)
@@ -29,6 +49,26 @@ final class LoadingBrandTests: XCTestCase {
         }
         let view = try XCTUnwrap(manifest.makeLoadingBrandOverlay?())
         XCTAssertNotNil(view)
+    }
+
+    private func relativeLuminance(hex: String) -> Double {
+        let cleaned = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        let value = UInt64(cleaned, radix: 16) ?? 0
+        let channels = [
+            Double((value >> 16) & 0xFF) / 255,
+            Double((value >> 8) & 0xFF) / 255,
+            Double(value & 0xFF) / 255,
+        ]
+        let linear = channels.map { channel in
+            channel <= 0.03928 ? channel / 12.92 : pow((channel + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+    }
+
+    private func contrastRatio(_ lhs: Double, _ rhs: Double) -> Double {
+        let lighter = max(lhs, rhs)
+        let darker = min(lhs, rhs)
+        return (lighter + 0.05) / (darker + 0.05)
     }
 
     private func render(_ view: some View) throws -> CGImage {
